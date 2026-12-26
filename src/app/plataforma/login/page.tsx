@@ -61,8 +61,8 @@ export default function PlataformaLoginPage() {
       });
 
     if (recoveryError) {
-      setError("Não foi possível enviar o e-mail de recuperação.");
-    } else {
+  setError(`Erro do Supabase: ${recoveryError.message}`);
+} else {
       setError("Se o e-mail estiver cadastrado, você receberá um link de recuperação.");
     }
 
