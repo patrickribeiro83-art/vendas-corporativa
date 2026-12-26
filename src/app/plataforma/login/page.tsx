@@ -46,7 +46,28 @@ export default function PlataformaLoginPage() {
     router.replace("/plataforma");
     router.refresh();
   }
+  async function handleRecuperarSenha() {
+    if (!email) {
+      setError("Digite seu e-mail primeiro.");
+      return;
+    }
 
+    setLoading(true);
+    setError("");
+
+    const { error: recoveryError } =
+      await supabaseCentral.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/plataforma/redefinir-senha`,
+      });
+
+    if (recoveryError) {
+      setError("Não foi possível enviar o e-mail de recuperação.");
+    } else {
+      setError("Se o e-mail estiver cadastrado, você receberá um link de recuperação.");
+    }
+
+    setLoading(false);
+  }
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
@@ -96,7 +117,16 @@ export default function PlataformaLoginPage() {
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
             />
           </div>
-
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={handleRecuperarSenha}
+              disabled={loading}
+              className="text-sm text-blue-400 hover:text-blue-300"
+            >
+              Esqueci minha senha
+            </button>
+          </div>
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
               {error}
