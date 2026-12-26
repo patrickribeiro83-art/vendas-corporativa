@@ -1,0 +1,87 @@
+
+import "server-only";
+import { randomBytes } from "crypto";
+
+const SUPABASE_MANAGEMENT_URL = "https://api.supabase.com/v1";
+export function gerarSenhaBancoSupabase() {
+  return randomBytes(32).toString("base64url");
+}
+export async function verificarConfiguracaoSupabase() {
+  const token = process.env.SUPABASE_ACCESS_TOKEN;
+  const organizationSlug = process.env.SUPABASE_ORGANIZATION_SLUG;
+
+  if (!token) {
+    throw new Error("SUPABASE_ACCESS_TOKEN não configurado.");
+  }
+
+  if (!organizationSlug) {
+    throw new Error("SUPABASE_ORGANIZATION_SLUG não configurado.");
+  }
+
+  return {
+    configurado: true,
+    organizationSlug,
+  };
+}
+
+export async function listarProjetosOrganizacaoSupabase() {
+  const { organizationSlug } = await verificarConfiguracaoSupabase();
+
+  const response = await fetch(
+    `${SUPABASE_MANAGEMENT_URL}/organizations/${organizationSlug}/projects`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Erro ao consultar projetos Supabase: ${response.status}`
+    );
+  }
+
+  return response.json();
+}
+export async function criarProjetoSupabase(
+  nomeProjeto: string,
+  regiao: string,
+  senhaBanco: string
+) {
+  const { organizationSlug } = await verificarConfiguracaoSupabase();
+
+  const response = await fetch(
+    `${SUPABASE_MANAGEMENT_URL}/projects`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+  organization_slug: organizationSlug,
+  name: nomeProjeto,
+  db_pass: senhaBanco,
+  region_selection: {
+    type: "specific",
+    code: regiao,
+  },
+}),
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    const erro = await response.text();
+
+    throw new Error(
+      `Erro ao criar projeto Supabase: ${response.status} - ${erro}`
+    );
+  }
+
+  return response.json();
+}
