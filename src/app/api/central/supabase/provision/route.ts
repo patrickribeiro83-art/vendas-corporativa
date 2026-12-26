@@ -93,15 +93,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Empresa validada para provisionamento.",
-      company: {
-        id: empresa.id,
-        name: empresa.name,
-      },
+    const { data: solicitacao, error: solicitacaoError } =
+  await supabaseCentralAdmin
+    .from("provisioning_requests")
+    .insert({
+      company_id: empresa.id,
       region: "sa-east-1",
-    });
+      status: "simulated",
+      requested_by: userData.user.id,
+    })
+    .select()
+    .single();
+
+if (solicitacaoError) {
+  throw solicitacaoError;
+}
+
+return NextResponse.json({
+  success: true,
+  message: "Solicitação de provisionamento registrada em modo de teste.",
+  company: {
+    id: empresa.id,
+    name: empresa.name,
+  },
+  region: solicitacao.region,
+  status: solicitacao.status,
+});
   } catch (error) {
     console.error("Erro na validação do provisionamento:", error);
 
