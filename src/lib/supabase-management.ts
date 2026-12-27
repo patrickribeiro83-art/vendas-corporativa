@@ -47,6 +47,32 @@ export async function listarProjetosOrganizacaoSupabase() {
 
   return response.json();
 }
+
+export async function verificarLimiteProjetosSupabase() {
+  const resposta = await listarProjetosOrganizacaoSupabase();
+
+  const projetos = Array.isArray(resposta)
+    ? resposta
+    : resposta?.projects;
+
+  if (!Array.isArray(projetos)) {
+    throw new Error(
+      "Formato inesperado ao consultar projetos Supabase."
+    );
+  }
+
+  const limite = Number(
+    process.env.SUPABASE_MAX_PROJECTS || 2
+  );
+
+  const quantidade = projetos.length;
+
+  return {
+    quantidade,
+    limite,
+    disponivel: quantidade < limite,
+  };
+}
 export async function criarProjetoSupabase(
   nomeProjeto: string,
   regiao: string,
