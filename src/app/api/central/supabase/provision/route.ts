@@ -94,6 +94,27 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             );
         }
+        const { data: simulacaoExistente, error: simulacaoError } =
+    await supabaseCentralAdmin
+        .from("provisioning_requests")
+        .select("id")
+        .eq("company_id", companyId)
+        .eq("status", "simulated")
+        .limit(1)
+        .maybeSingle();
+
+if (simulacaoError) {
+    throw simulacaoError;
+}
+
+if (simulacaoExistente) {
+    return NextResponse.json(
+        {
+            error: "Esta empresa já possui uma solicitação simulada de provisionamento.",
+        },
+        { status: 409 }
+    );
+}
         const limiteProjetos = await verificarLimiteProjetosSupabase();
 
         if (!limiteProjetos.disponivel) {
@@ -119,9 +140,17 @@ export async function POST(request: NextRequest) {
                 .single();
 
         if (solicitacaoError) {
-            throw solicitacaoError;
-        }
+    if (solicitacaoError.code === "23505") {
+        return NextResponse.json(
+            {
+                error: "Já existe uma solicitação de provisionamento em andamento para esta empresa.",
+            },
+            { status: 409 }
+        );
+    }
 
+    throw solicitacaoError;
+}
         return NextResponse.json({
             success: true,
             message: "Solicitação de provisionamento registrada em modo de teste.",

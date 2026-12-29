@@ -2,7 +2,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseCentralAdmin } from "@/lib/supabase-central-admin";
-import { listarProjetosOrganizacaoSupabase } from "@/lib/supabase-management";
+import {
+  listarProjetosOrganizacaoSupabase,
+} from "@/lib/supabase-management";
 
 export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization");
@@ -48,7 +50,7 @@ export async function GET(request: NextRequest) {
 
     const projects = await listarProjetosOrganizacaoSupabase();
 
-    return NextResponse.json({ projects });
+return NextResponse.json({ projects });
   } catch (error) {
     console.error("Erro ao consultar projetos Supabase:", error);
 
